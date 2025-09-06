@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pemilihan Ketua Angkatan</title>
+  <style>
+    body { background-color: #002366; color: #FFD700; font-size: 20px; text-align: center; font-family: Arial; }
+    button { font-size: 20px; margin: 10px; padding: 10px; cursor: pointer; }
+    input { font-size: 18px; padding: 5px; margin: 5px; }
+  </style>
+</head>
+<body>
+
+<div id="profil">
+  <h1>Himanisra - Himpunan Mahasiswa Ilmu Administrasi</h1>
+  <p>PSDM - Pengembangan Sumber Daya Mahasiswa</p>
+  <button onclick="showLogin()">Mulai Pemilihan</button>
+</div>
+
+<div id="login" style="display:none;">
+  <h2>Login Pemilih</h2>
+  NPM: <input type="text" id="npm"><br>
+  Kode Unik: <input type="text" id="kode"><br>
+  <button onclick="login()">Masuk</button>
+</div>
+
+<div id="vote" style="display:none;">
+  <h2>Pilih Kandidat</h2>
+  <button onclick="submitVote('Kandidat A')">Kandidat A</button>
+  <button onclick="submitVote('Kandidat B')">Kandidat B</button>
+</div>
+
+<div id="thanks" style="display:none;">
+  <h2>Terima kasih sudah memilih!</h2>
+</div>
+
+<script>
+  const url = "https://script.google.com/macros/s/AKfycbyj0DrsfY7qUhj7XPbKS4C4U5sXbiSAoGpNUu-FFANN4Wx2fG5XACnRmJ-hYiA5woTl/exec"; // 
+
+  function showLogin() {
+    document.getElementById("profil").style.display = "none";
+    document.getElementById("login").style.display = "block";
+  }
+
+  function login() {
+    const npm = document.getElementById("npm").value.trim();
+    const kode = document.getElementById("kode").value.trim();
+    if (npm && kode) {
+      sessionStorage.setItem("npm", npm);
+      sessionStorage.setItem("kode", kode);
+      document.getElementById("login").style.display = "none";
+      document.getElementById("vote").style.display = "block";
+    } else {
+      alert("Isi semua data!");
+    }
+  }
+
+  function submitVote(kandidat) {
+    const npm = sessionStorage.getItem("npm");
+    const kode = sessionStorage.getItem("kode");
+    fetch(url, {
+      method: "POST",
+      mode: "no-cors", // penting supaya tidak error CORS
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ npm: npm, kodeUnik: kode, kandidat: kandidat })
+    })
+    .then(() => {
+      document.getElementById("vote").style.display = "none";
+      document.getElementById("thanks").style.display = "block";
+    })
+    .catch(err => alert("Terjadi error: " + err));
+  }
+</script>
+
+</body>
+</html>
